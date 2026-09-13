@@ -34,6 +34,13 @@ class Database:
         self.cursor.execute("INSERT INTO options (model_id, option_code, invoice, msrp, effective_date) VALUES (:model_id, :option_code, :invoice, :msrp, :effective_date)", option)
         self.commit()
 
+    def save_completed_model(self, model_code, year, effective_date):
+        self.cursor.execute(
+            "INSERT INTO completed_models (model_code, year, effective_date) VALUES (:model_code, :year, :effective_date)",
+            {"model_code": model_code, "year": year, "effective_date": effective_date},
+        )
+        self.commit()
+
     def create_model_table(self):
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS models (
@@ -92,6 +99,18 @@ class Database:
         """)
         self.commit()
 
+    def create_completed_table(self):
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS completed_models (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                model_code TEXT NOT NULL,
+                year INTEGER NOT NULL,
+                effective_date TEXT NOT NULL,
+                is_completed BOOLEAN NOT NULL DEFAULT 0 CHECK (is_completed IN (0, 1)),
+                completed_date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        self.commit()
     def create_options_table(self):
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS options (
