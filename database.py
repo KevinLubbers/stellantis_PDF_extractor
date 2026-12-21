@@ -31,7 +31,7 @@ class Database:
         )
         return bool(self.cursor.fetchone()[0])
     def save_option(self, option):
-        self.cursor.execute("INSERT INTO options (model_id, option_code, invoice, msrp, effective_date) VALUES (:model_id, :option_code, :invoice, :msrp, :effective_date)", option)
+        self.cursor.execute("INSERT OR IGNORE INTO options (model_id, option_code, invoice, msrp, effective_date) VALUES (:model_id, :option_code, :invoice, :msrp, :effective_date)", option)
         self.commit()
 
     def save_completed_model(self, model_code, year, effective_date):
