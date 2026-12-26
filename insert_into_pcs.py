@@ -395,7 +395,14 @@ class AddOptionMenu:
 
 class Insert:
     def __init__(self, model_code, year, model_options_list, effective_date):
-        logger.info(f"Inserting {model_code} - {year} : {effective_date} into PCS")
+        #ask user if this is a new model being set up or proofing an already existing model
+        #use this answer later when determining if necessary to delete present price record
+        setup_or_proof = easygui.ynbox("Is this a model setup or proof updates?", title="Model Setup or Proof?", choices=["Model Setup", "Proof"])
+        if setup_or_proof:
+            mode = "Model Set up Mode"
+        else:
+            mode = "Proofing Mode"
+        logger.info(f"Inserting {model_code} - {year} : {effective_date} into PCS : {mode}")
         pcslib.focus_pcs()
         pcslib.select_model(model_code, year)
         time.sleep(2)
@@ -430,7 +437,8 @@ class Insert:
             if last_option == each_option[0]:
                 differential_pricing_flag = True
                 logger.info(f"Differential Price Record Detected for {each_option[0]} - {each_option[1]} : {each_option[2]}")
-            #order of select_option(option, invoice, msrp)
+            #order of select_option(option, invoice, msrp, differential pricing bool, ?maybe add setup/proof bool?)
+            #need to think about how to add user's choice of set up or proof into PCSLib functions
             option_is_present_flag = pcslib.stellantis_select_option(each_option[0], each_option[1], each_option[2], differential_pricing_flag)
             if option_is_present_flag == False:
                 menu = AddOptionMenu()
