@@ -431,15 +431,19 @@ class Insert:
             logger.info("Deletion complete")
 
         last_option = ""
+        duplicate_option_count = 0
         #loop through all options - from newly trimmed list
         for each_option in reversed(trimmed_model_options_list):
             differential_pricing_flag = False
             if last_option == each_option[0]:
                 differential_pricing_flag = True
                 logger.info(f"Differential Price Record Detected for {each_option[0]} - {each_option[1]} : {each_option[2]}")
-            #order of select_option(option, invoice, msrp, differential pricing bool, ?maybe add setup/proof bool?)
+                duplicate_option_count += 1
+            else:
+                duplicate_option_count = 0
+            #order of select_option(option, invoice, msrp, differential pricing bool, ?maybe add setup/proof bool?, maybe down amount?)
             #need to think about how to add user's choice of set up or proof into PCSLib functions
-            option_is_present_flag = pcslib.stellantis_select_option(each_option[0], each_option[1], each_option[2], differential_pricing_flag)
+            option_is_present_flag = pcslib.stellantis_select_option(each_option[0], each_option[1], each_option[2], differential_pricing_flag, setup_or_proof, duplicate_option_count)
             if option_is_present_flag == False:
                 menu = AddOptionMenu()
                 pcslib.focus_pcs()
